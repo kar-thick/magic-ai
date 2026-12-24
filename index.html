@@ -1,131 +1,503 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090611">
 <title>MAGIC AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090611;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px 16px;text-align:center;background:#130b25;border-bottom:1px solid #5930a0}
-.logo{font-size:30px;font-weight:900;color:#c69aff;letter-spacing:3px}
-.subtitle{color:#b9a8d5;font-size:12px;margin-top:6px}
-main{max-width:650px;margin:auto;padding:18px}
-h2{color:#d2aaff;font-size:21px}
-.card{background:#171025;border:1px solid #382454;border-radius:16px;padding:17px;margin:15px 0}
-label{display:block;margin:13px 0 7px;color:#d8c8ee}
-textarea,input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #513477;background:#0e0918;color:white;font-size:15px}
-textarea{min-height:105px;resize:vertical}
-button{border:0;border-radius:10px;padding:13px 16px;background:linear-gradient(100deg,#792bcb,#b34ee8);color:white;font-weight:bold;font-size:15px;cursor:pointer}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
-.full{width:100%;margin-top:12px}
-.note{font-size:12px;color:#a99ab9;line-height:1.6}
-#preview{width:100%;margin-top:15px;border-radius:12px;display:none}
-footer{text-align:center;padding:25px;color:#827493;font-size:12px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080710;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  background: #100b20;
+  border-bottom: 1px solid #422078;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #bb83ff;
+  letter-spacing: 2px;
+}
+
+header p {
+  color: #aaa;
+  margin-bottom: 0;
+}
+
+.language {
+  text-align: right;
+  padding: 12px;
+}
+
+button, select {
+  cursor: pointer;
+}
+
+.language button {
+  background: #25143e;
+  color: white;
+  border: 1px solid #7544b5;
+  padding: 9px 15px;
+  border-radius: 8px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: #151122;
+  border: 1px solid #382653;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  color: #c59aff;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #ddd;
+}
+
+textarea, select {
+  width: 100%;
+  padding: 13px;
+  background: #0c0915;
+  border: 1px solid #65418d;
+  border-radius: 9px;
+  color: white;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px;
+  background: linear-gradient(90deg,#7135bd,#a34de5);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.generate:disabled {
+  opacity: 0.5;
+}
+
+#status {
+  text-align: center;
+  color: #d2b1ff;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+
+#resultImage {
+  width: 100%;
+  display: none;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 12px;
+  background: #382052;
+  border: 1px solid #8754bd;
+  color: white;
+  border-radius: 8px;
+}
+
+.creation {
+  margin-top: 15px;
+  padding: 10px;
+  background: #0c0915;
+  border-radius: 10px;
+}
+
+.creation img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+}
 </style>
 </head>
+
 <body>
+
 <header>
- <div class="logo">✦ MAGIC AI</div>
- <div class="subtitle">YOUR CREATIVE AI STUDIO</div>
+  <div class="logo">✦ MAGIC AI ✦</div>
+  <p id="subtitle">Your Imagination, Powered by AI</p>
 </header>
-<main>
- <div class="card">
-  <label for="language">Language / மொழி</label>
-  <select id="language" onchange="changeLanguage()">
-   <option value="en">English</option>
-   <option value="ta">தமிழ்</option>
+
+<div class="language">
+  <button onclick="setLanguage('en')">English</button>
+  <button onclick="setLanguage('ta')">தமிழ்</button>
+</div>
+
+<main class="container">
+
+<section class="card">
+  <h2 id="title">AI Image Generator</h2>
+
+  <label id="promptLabel">Describe your image</label>
+
+  <textarea id="prompt"
+    placeholder="Example: A beautiful fantasy castle surrounded by glowing mountains..."></textarea>
+
+  <label id="styleLabel">Choose Image Style</label>
+
+  <select id="style">
+    <option value="Photorealistic">Photorealistic</option>
+    <option value="Anime">Anime</option>
+    <option value="Fantasy">Fantasy</option>
+    <option value="Cinematic">Cinematic</option>
+    <option value="Digital Art">Digital Art</option>
+    <option value="3D Render">3D Render</option>
+    <option value="Watercolor">Watercolor</option>
+    <option value="Oil Painting">Oil Painting</option>
+    <option value="Concept Art">Concept Art</option>
+    <option value="Cyberpunk">Cyberpunk</option>
   </select>
- </div> <h2 id="welcome">Create Something Magical ✨</h2> <div class="card">
-  <h3 id="imageTitle">🎨 AI Image Generator</h3>
-  <label id="promptLabel" for="prompt">Describe your imagination</label>
-  <textarea id="prompt" placeholder="A beautiful fantasy castle under a purple sky..."></textarea>
-  <button class="full" onclick="showMessage('image')" id="imageButton">Generate Image</button>
- </div> <div class="card">
-  <h3 id="videoTitle">🎬 AI Video Generator</h3>
-  <label id="videoLabel" for="videoPrompt">Describe your video</label>
-  <textarea id="videoPrompt" placeholder="A cinematic magical forest..."></textarea>
-  <button class="full" onclick="showMessage('video')" id="videoButton">Generate Video</button>
- </div> <div class="card">
-  <h3 id="editTitle">🪄 AI Image Editor</h3>
-  <label id="uploadLabel" for="imageUpload">Choose an image</label>
-  <input type="file" id="imageUpload" accept="image/*" onchange="previewImage(event)">
-  <img id="preview" alt="Image preview">
-  <label id="editLabel" for="editPrompt">What should be changed?</label>
-  <textarea id="editPrompt" placeholder="Change the background to a fantasy world..."></textarea>
-  <button class="full" onclick="showMessage('edit')" id="editButton">Edit Image</button>
- </div> <div class="card">
-  <h3 id="creationsTitle">📁 My Creations</h3>
-  <p class="note" id="creationsText">Your generated creations will appear here when AI generation is connected.</p>
- </div> <div class="card">
-  <h3>✨ MAGIC AI</h3>
-  <p class="note" id="info">Free creative studio interface. AI generation requires a connected AI service.</p>
- </div>
+
+  <button class="generate" id="generateButton"
+    onclick="generateImage()">
+    ✨ Generate Image
+  </button>
+
+  <div id="status"></div>
+
+  <img id="resultImage" alt="Generated Image">
+
+  <div class="actions" id="imageActions" style="display:none">
+    <button onclick="downloadImage()" id="downloadButton">
+      Download
+    </button>
+    <button onclick="shareImage()" id="shareButton">
+      Share
+    </button>
+  </div>
+</section>
+
+<section class="card">
+  <h2 id="historyTitle">My Creations</h2>
+  <div id="history">
+    <p id="emptyMessage">Your generated images will appear here.</p>
+  </div>
+</section>
+
 </main>
-<footer>MAGIC AI © 2026</footer><script>
-const words={
-en:{
-welcome:"Create Something Magical ✨",
-imageTitle:"🎨 AI Image Generator",
-promptLabel:"Describe your imagination",
-imageButton:"Generate Image",
-videoTitle:"🎬 AI Video Generator",
-videoLabel:"Describe your video",
-videoButton:"Generate Video",
-editTitle:"🪄 AI Image Editor",
-uploadLabel:"Choose an image",
-editLabel:"What should be changed?",
-editButton:"Edit Image",
-creationsTitle:"📁 My Creations",
-creationsText:"Your generated creations will appear here when AI generation is connected.",
-info:"Free creative studio interface. AI generation requires a connected AI service.",
-empty:"Please enter a prompt first.",
-pending:"AI generation is not connected yet. This is the interface prototype. A secure AI backend must be connected to generate images and videos."
-},
-ta:{
-welcome:"உங்கள் கற்பனைக்கு உயிர் கொடுங்கள் ✨",
-imageTitle:"🎨 AI பட உருவாக்கி",
-promptLabel:"உங்கள் கற்பனையை விவரிக்கவும்",
-imageButton:"படம் உருவாக்கு",
-videoTitle:"🎬 AI வீடியோ உருவாக்கி",
-videoLabel:"உங்கள் வீடியோவை விவரிக்கவும்",
-videoButton:"வீடியோ உருவாக்கு",
-editTitle:"🪄 AI பட எடிட்டர்",
-uploadLabel:"படத்தைத் தேர்ந்தெடுக்கவும்",
-editLabel:"எதை மாற்ற வேண்டும்?",
-editButton:"படத்தைத் திருத்து",
-creationsTitle:"📁 எனது படைப்புகள்",
-creationsText:"AI இணைக்கப்பட்டதும் உங்கள் படைப்புகள் இங்கே தோன்றும்.",
-info:"இது இலவச Creative Studio Interface. AI உருவாக்கத்திற்கு AI சேவை இணைப்பு தேவை.",
-empty:"முதலில் உங்கள் Prompt-ஐ உள்ளிடுங்கள்.",
-pending:"AI Generation இன்னும் இணைக்கப்படவில்லை. இது Interface Prototype மட்டுமே. படங்கள் மற்றும் வீடியோக்களை உருவாக்க பாதுகாப்பான AI Backend தேவை."
-}
+
+<footer>
+  MAGIC AI © 2026
+</footer>
+
+<script>
+const API_BASE =
+"https://magic-ai-backend.karthickselvaraj443.workers.dev";
+
+let currentImageUrl = "";
+let language = "en";
+
+const translations = {
+  en: {
+    subtitle: "Your Imagination, Powered by AI",
+    title: "AI Image Generator",
+    promptLabel: "Describe your image",
+    styleLabel: "Choose Image Style",
+    generate: "✨ Generate Image",
+    generating: "Creating your image... Please wait.",
+    checking: "Checking image progress...",
+    complete: "Image generated successfully!",
+    failed: "Image generation failed.",
+    empty: "Please enter an image description.",
+    history: "My Creations",
+    emptyHistory: "Your generated images will appear here.",
+    download: "Download",
+    share: "Share",
+    credits: "Credits charged: "
+  },
+  ta: {
+    subtitle: "உங்கள் கற்பனைக்கு AI சக்தி",
+    title: "AI பட உருவாக்கி",
+    promptLabel: "உங்களுக்கு வேண்டிய படத்தை விவரிக்கவும்",
+    styleLabel: "படத்தின் ஸ்டைலை தேர்வு செய்யவும்",
+    generate: "✨ படத்தை உருவாக்கு",
+    generating: "படம் உருவாகிக் கொண்டிருக்கிறது... காத்திருக்கவும்.",
+    checking: "படத்தின் நிலையைச் சரிபார்க்கிறது...",
+    complete: "படம் வெற்றிகரமாக உருவாக்கப்பட்டது!",
+    failed: "படம் உருவாக்க முடியவில்லை.",
+    empty: "முதலில் படத்தை விவரிக்கவும்.",
+    history: "எனது படைப்புகள்",
+    emptyHistory: "உங்கள் படங்கள் இங்கே தோன்றும்.",
+    download: "பதிவிறக்கம்",
+    share: "பகிர்",
+    credits: "செலவான Credits: "
+  }
 };
-function changeLanguage(){
-const lang=document.getElementById("language").value;
-const w=words[lang];
-Object.keys(w).forEach(id=>{
-const el=document.getElementById(id);
-if(el)el.textContent=w[id];
-});
-document.documentElement.lang=lang;
+
+function setLanguage(lang) {
+  language = lang;
+  const t = translations[lang];
+
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("promptLabel").textContent = t.promptLabel;
+  document.getElementById("styleLabel").textContent = t.styleLabel;
+  document.getElementById("generateButton").textContent = t.generate;
+  document.getElementById("historyTitle").textContent = t.history;
+  document.getElementById("downloadButton").textContent = t.download;
+  document.getElementById("shareButton").textContent = t.share;
+
+  document.getElementById("emptyMessage").textContent = t.emptyHistory;
 }
-function showMessage(type){
-const lang=document.getElementById("language").value;
-let value=type==="image"?document.getElementById("prompt").value:
-type==="video"?document.getElementById("videoPrompt").value:
-document.getElementById("editPrompt").value;
-if(!value.trim()){
-alert(words[lang].empty);return;
+
+async function generateImage() {
+  const t = translations[language];
+
+  const prompt =
+    document.getElementById("prompt").value.trim();
+
+  const style =
+    document.getElementById("style").value;
+
+  const button =
+    document.getElementById("generateButton");
+
+  const status =
+    document.getElementById("status");
+
+  const result =
+    document.getElementById("resultImage");
+
+  if (!prompt) {
+    status.textContent = t.empty;
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = t.generating;
+  result.style.display = "none";
+
+  document.getElementById("imageActions").style.display = "none";
+
+  currentImageUrl = "";
+
+  try {
+    const response = await fetch(
+      API_BASE + "/generate-image",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          prompt: prompt + ", " + style + " style"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "API request failed");
+    }
+
+    if (!data.id) {
+      throw new Error("Image project ID was not returned.");
+    }
+
+    await checkImageStatus(data.id, data.credits_charged);
+
+  } catch (error) {
+    status.textContent = t.failed + " " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
-alert(words[lang].pending);
+
+async function checkImageStatus(id, credits) {
+  const t = translations[language];
+
+  const status =
+    document.getElementById("status");
+
+  for (let i = 0; i < 60; i++) {
+
+    status.textContent = t.checking;
+
+    const response = await fetch(
+      API_BASE + "/image-status?id=" + encodeURIComponent(id)
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Status check failed");
+    }
+
+    if (data.status === "complete") {
+
+      const imageUrl = data.downloads?.[0]?.url;
+
+      if (!imageUrl) {
+        throw new Error("Generated image URL not found.");
+      }
+
+      currentImageUrl = imageUrl;
+
+      const result =
+        document.getElementById("resultImage");
+
+      result.src = imageUrl;
+      result.style.display = "block";
+
+      document.getElementById("imageActions").style.display = "flex";
+
+      status.textContent =
+        t.complete + (credits ? " " + t.credits + credits : "");
+
+      saveCreation(imageUrl);
+
+      return;
+    }
+
+    if (data.status === "error" || data.status === "canceled") {
+      throw new Error(data.error || data.status);
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 3000));
+  }
+
+  throw new Error("Image generation timed out. Please try again.");
 }
-function previewImage(event){
-const file=event.target.files[0];
-if(!file)return;
-const img=document.getElementById("preview");
-img.src=URL.createObjectURL(file);
-img.style.display="block";
+
+function saveCreation(url) {
+  let images = JSON.parse(
+    localStorage.getItem("magicAIImages") || "[]"
+  );
+
+  images.unshift(url);
+  images = images.slice(0, 20);
+
+  localStorage.setItem(
+    "magicAIImages",
+    JSON.stringify(images)
+  );
+
+  displayHistory();
 }
-</script></body>
+
+function displayHistory() {
+  const history = document.getElementById("history");
+
+  const images = JSON.parse(
+    localStorage.getItem("magicAIImages") || "[]"
+  );
+
+  if (images.length === 0) {
+    history.innerHTML =
+      '<p>' + translations[language].emptyHistory + '</p>';
+    return;
+  }
+
+  history.innerHTML = "";
+
+  images.forEach(url => {
+    const div = document.createElement("div");
+    div.className = "creation";
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "My AI creation";
+
+    div.appendChild(img);
+    history.appendChild(div);
+  });
+}
+
+async function downloadImage() {
+  if (!currentImageUrl) return;
+
+  try {
+    const response = await fetch(currentImageUrl);
+    const blob = await response.blob();
+
+    const link = document.createElement("a");
+    const objectUrl = URL.createObjectURL(blob);
+
+    link.href = objectUrl;
+    link.download = "MAGIC-AI-Image.png";
+    link.click();
+
+    URL.revokeObjectURL(objectUrl);
+
+  } catch {
+    window.open(currentImageUrl, "_blank");
+  }
+}
+
+async function shareImage() {
+  if (!currentImageUrl) return;
+
+  try {
+    const response = await fetch(currentImageUrl);
+    const blob = await response.blob();
+
+    const file = new File(
+      [blob],
+      "MAGIC-AI-Image.png",
+      { type: blob.type || "image/png" }
+    );
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+    } else {
+      await navigator.share({ url: currentImageUrl });
+    }
+
+  } catch {
+    window.open(currentImageUrl, "_blank");
+  }
+}
+
+displayHistory();
+</script>
+
+</body>
 </html>
